@@ -1,1 +1,13 @@
 .DS_Store
+venv/
+__pycache__/
+*.pyc
+calibration.json
+coord_map.json
+coord_overrides.json
+coord_map.json.bak
+coord_map.legacy.json
+state.json
+run_log.csv
+ocr_log.txt
+debug_capture.png

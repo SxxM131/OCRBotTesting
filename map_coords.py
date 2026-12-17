@@ -1,6 +1,10 @@
 """
-map_coords.py — Interactive Coordinate Mapping Helper
-게임 내 각 아이템의 화면 좌표를 직접 클릭해서 기록하는 도구
+map_coords.py — 예전 방식의 수동 좌표 매핑
+
+기본 흐름은 calibrate.py로 미러 창을 잡고, bot.py가 처음 2라운드를
+관찰해 coord_map.json(비율 좌표)을 만드는 쪽이다.
+이 파일은 단어 목록을 하나씩 찍던 수동 매핑으로, 학습된 좌표 파일은
+덮어쓰지 않는다.
 """
 
 import json
@@ -134,8 +138,28 @@ def on_press(key):
 # MAIN
 # ──────────────────────────────────────────
 
+def is_learned_coord_map(path: str) -> bool:
+    """bot.py가 저장한 비율 좌표면 True. 이 도구가 덮어쓰지 않게 한다."""
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return False
+    if not isinstance(data, dict) or not data:
+        return False
+    return all(isinstance(value, dict) and "samples" in value for value in data.values())
+
+
 def main():
     global coord_map, current_index
+
+    print("참고: 기본 흐름은 python3 calibrate.py 다음 python3 bot.py 입니다.")
+    print("이 스크립트는 단어마다 직접 좌표를 찍던 예전 수동 매핑입니다.")
+    if is_learned_coord_map(OUTPUT_FILE):
+        print(f"{OUTPUT_FILE}은 bot.py 학습 결과(비율 좌표)라 덮어쓰지 않고 종료합니다.")
+        return
 
     print("=" * 55)
     print("  Coordinate Mapping Helper")
